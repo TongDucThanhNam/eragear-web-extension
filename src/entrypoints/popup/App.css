@@ -1,0 +1,39 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+    background-color: #1e1e1e;
+    color: #e5e7eb;
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 13px;
+    /* Compact density similar to Obsidian */
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: #4b5563;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background-color: #6b7280;
+}
+
+/* Inputs & Form Elements Reset */
+input,
+textarea {
+    background: transparent;
+    outline: none;
+    border: none;
+    width: 100%;
+}
