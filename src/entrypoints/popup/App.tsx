@@ -10,7 +10,7 @@ export default function App() {
   const [markdownBody, setMarkdownBody] = useState('');
   const [targetTabId, setTargetTabId] = useState<number | null>(null);
   const [status, setStatus] = useState<'idle' | 'success' | 'copied' | 'error'>('idle');
-  const [showProperties, setShowProperties] = useState(true);
+  const [showProperties, setShowProperties] = useState(false);
 
   // New State for Search Mode
   const [currentUrl, setCurrentUrl] = useState('');
@@ -37,7 +37,7 @@ export default function App() {
           // We send a message to the content script we injected
           const response: any = await browser.tabs.sendMessage(tab.id, { type: 'CMD_EXTRACT_CONTENT' });
 
-          if (response && response.success) {
+          if (response?.success) {
             const data = response.data;
             setMetadata({
               title: data.title,

@@ -1,43 +1,29 @@
 import { browser } from 'wxt/browser';
 
 export default defineBackground(() => {
-  // Store the Eragear tab ID to know where to send results back
-  let eragearTabId: number | null = null;
+  browser.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
 
-  browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
-
-    // CASE 1: Eragear requests a search
+    // CASE 1: Web App requests a search (Optional now, as user can just click link)
     if (message.type === 'CMD_SEARCH') {
-      if (sender.tab?.id) {
-        eragearTabId = sender.tab.id; // Remember this tab
-        console.log("Background: Received search command from Eragear tab", eragearTabId);
-
-        // Open Google tab (inactive to not disturb user too much, or active if preferred)
-        browser.tabs.create({
-          url: `https://www.google.com/search?q=${encodeURIComponent(message.query)}`,
-          active: false
-        }).then((tab) => {
-          console.log("Background: Opened Google tab", tab.id);
-        });
-      }
+      const url = `https://www.google.com/search?q=${encodeURIComponent(message.query)}&utm_source=eragear.app`;
+      browser.tabs.create({ url, active: true });
     }
 
-    // CASE 2: Google Tab sends search results
-    if (message.type === 'DATA_SEARCH_RESULTS') {
-      console.log("Background: Received data from Google tab", sender.tab?.id);
+    // CASE 2: Google Overlay sends search results
+    if (message.type === 'CMD_FORWARD_SEARCH_RESULTS') {
+      console.log("Background: Received results from Overlay");
 
-      // Close the Google tab (Clean up)
-      if (sender.tab?.id) {
-        browser.tabs.remove(sender.tab.id);
-      }
+      // Broadcast to all Eragear Tabs
+      const tabs = await browser.tabs.query({ url: ['*://*.eragear.app/*', '*://localhost/*'] });
 
-      // Send results back to Eragear Tab
-      if (eragearTabId) {
-        console.log("Background: Forwarding results to Eragear tab", eragearTabId);
-        browser.tabs.sendMessage(eragearTabId, {
-          type: 'RESULT_FROM_EXTENSION',
-          data: message.data
-        });
+      for (const tab of tabs) {
+        if (tab.id) {
+          console.log("Background: Forwarding to Eragear tab", tab.id);
+          browser.tabs.sendMessage(tab.id, {
+            type: 'ERAGEAR_RECEIVE_SEARCH',
+            data: message.data
+          }).catch(e => console.log("Failed to send to tab", tab.id));
+        }
       }
     }
   });

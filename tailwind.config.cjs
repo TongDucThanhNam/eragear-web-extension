@@ -7,25 +7,37 @@ module.exports = {
     theme: {
         extend: {
             colors: {
-                background: '#1e1e1e', // VSCode/Obsidian dark gray
-                surface: '#252526', // Slightly lighter card bg
-                border: '#37373d', // Subtle border
+                background: '#FFF7EA', // paper-cream
+                surface: '#FFFAF3', // paper-white
+                border: '#D7C2A8', // dot-tint
                 input: '#2d2d2d',
 
-                // Obsidian Purple Accent
+                // Studygram Palette
+                'paper-cream': '#FFF7EA',
+                'paper-white': '#FFFAF3',
+                'dot-tint': '#D7C2A8',
+                'ink-primary': '#1F2937', // ink-primary
+                'ink-secondary': '#4B5563', // ink-secondary
+                'accent-rose': '#BE123C',
+                'accent-blue': '#0369A1',
+
+                // Obsidian Purple Accent (Keep for compatibility if needed, else replace)
                 primary: '#7c3aed', // Violet-600
                 'primary-hover': '#6d28d9', // Violet-700
 
-                // Text
-                'text-main': '#e5e7eb', // Gray-200
-                'text-muted': '#9ca3af', // Gray-400
+                // Text (mapped to Studygram ink)
+                'text-main': '#1F2937', // ink-primary
+                'text-muted': '#4B5563', // ink-secondary
 
                 // Status
                 success: '#10b981',
             },
             fontFamily: {
-                sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                sans: ['Patrick Hand', 'mali', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
                 mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+                pacifico: ['Pacifico', 'cursive'],
+                mali: ['Mali', 'cursive'],
+                patrick: ['Patrick Hand', 'cursive'],
             }
         },
     },

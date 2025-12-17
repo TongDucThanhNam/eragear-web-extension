@@ -27,35 +27,25 @@ export function ClipperMode({
     onAction
 }: ClipperModeProps) {
     return (
-        <div className="w-[400px] h-[600px] bg-background text-text-main flex flex-col font-sans">
-
-            {/* Header */}
-            <div className="h-10 flex items-center justify-between px-3 border-b border-border bg-surface text-text-muted">
-                <div className="flex items-center gap-2 hover:text-text-main cursor-pointer transition-colors">
-                    <span className="text-xs font-semibold">Default</span>
-                    <Icons.ChevronDown />
-                </div>
-                <div className="flex items-center gap-3">
-                    <button className="hover:text-text-main"><Icons.Sidebar /></button>
-                    <button className="hover:text-text-main"><Icons.Settings /></button>
-                </div>
-            </div>
+        <div className="w-[400px] h-[600px] bg-paper-cream dot-grid text-ink-primary flex flex-col font-sans overflow-hidden border-2 border-ink-primary">
 
             {/* Main Scrollable Area */}
-            <div className="flex-1 overflow-y-auto custom-scrollbar">
+            <div className="flex-1 overflow-y-auto custom-scrollbar p-1">
 
-                {/* Properties Section */}
-                <div className="border-b border-border">
-                    <button
+                {/* Header / Properties Toggle */}
+                <div className="mx-3 mt-4 mb-2">
+                     <button
+                        type="button"
                         onClick={() => setShowProperties(!showProperties)}
-                        className="flex items-center gap-1 w-full px-3 py-2 text-text-muted hover:text-text-main text-xs uppercase font-bold tracking-wider"
+                        className="flex items-center gap-2 text-ink-secondary hover:text-accent-rose font-mali font-bold tracking-wide text-sm transition-colors"
                     >
                         {showProperties ? <Icons.ChevronDown /> : <Icons.ChevronRight />}
-                        Properties
+                        <span className="uppercase">Properties</span>
+                        <div className="h-px bg-ink-secondary/30 flex-1 ml-2"></div>
                     </button>
 
                     {showProperties && !loading && (
-                        <div className="px-3 pb-3 space-y-2">
+                        <div className="mt-2 pl-1 pr-1 space-y-1.5 bg-paper-white/50 backdrop-blur-[2px] p-3 rounded-md border border-ink-primary/10 shadow-sm rotate-[-0.5deg]">
                             <PropertyRow icon={<Icons.Title />} label="title" value={metadata.title} onChange={(v: any) => setMetadata({ ...metadata, title: v })} />
                             <PropertyRow icon={<Icons.Link />} label="source" value={metadata.url} onChange={(v: any) => setMetadata({ ...metadata, url: v })} />
                             <PropertyRow icon={<Icons.User />} label="author" value={metadata.author} onChange={(v: any) => setMetadata({ ...metadata, author: v })} />
@@ -67,59 +57,60 @@ export function ClipperMode({
                 </div>
 
                 {/* Preview Content */}
-                <div className="p-3">
-                    <h2 className="text-xl font-bold text-text-main mb-4 leading-tight">
+                <div className="px-5 py-2">
+                    <h2 className="text-3xl font-pacifico text-accent-rose mb-6 leading-tight drop-shadow-sm scribble-underline pb-2">
                         {loading ? "Loading..." : metadata.title}
                     </h2>
+                    
                     {loading ? (
-                        <div className="space-y-2 animate-pulse">
-                            <div className="h-4 bg-surface rounded w-3/4"></div>
-                            <div className="h-4 bg-surface rounded w-full"></div>
-                            <div className="h-4 bg-surface rounded w-5/6"></div>
+                        <div className="space-y-4 animate-pulse opacity-60">
+                            <div className="h-4 bg-ink-secondary/20 rounded w-3/4"></div>
+                            <div className="h-4 bg-ink-secondary/20 rounded w-full"></div>
+                            <div className="h-4 bg-ink-secondary/20 rounded w-5/6"></div>
                         </div>
                     ) : (
-                        <textarea
-                            value={markdownBody}
-                            onChange={(e) => setMarkdownBody(e.target.value)}
-                            className="w-full text-text-muted bg-transparent resize-none h-[300px] text-sm font-mono leading-relaxed outline-none"
-                            spellCheck={false}
-                        />
+                        <div className="relative group">                            
+                            <textarea
+                                value={markdownBody}
+                                onChange={(e) => setMarkdownBody(e.target.value)}
+                                className="w-full text-ink-primary bg-transparent resize-none h-[400px] text-lg font-patrick leading-8 outline-none pl-1 pr-2 -ml-1 placeholder:text-ink-secondary/40"
+                                spellCheck={false}
+                                placeholder="Start writing..."
+                            />
+                            {/* Subtle line decoration at the bottom of the textarea to hint scroll/continuation */}
+                            <div className="absolute bottom-0 left-0 right-0 h-6 bg-gradient-to-t from-paper-cream to-transparent pointer-events-none opacity-50"></div>
+                        </div>
                     )}
                 </div>
             </div>
 
             {/* Footer Actions */}
-            <div className="p-3 border-t border-border bg-surface mt-auto space-y-3">
-                <div className="grid grid-cols-2 gap-2">
-                    <div className="bg-input rounded px-3 py-2 text-xs text-text-muted border border-border flex items-center justify-between cursor-not-allowed opacity-50">
-                        <span>Second Brain</span>
-                        <Icons.ChevronDown />
-                    </div>
-                    <div className="bg-input rounded px-3 py-2 text-xs text-text-muted border border-border flex items-center justify-between cursor-not-allowed opacity-50">
-                        <span>Clippings</span>
-                        <Icons.ChevronDown />
-                    </div>
-                </div>
-
-                <div className="flex gap-2">
+            <div className="p-4 bg-paper-white border-t-2 border-ink-primary/20 z-10 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+                <div className="flex gap-3 justify-center items-end">
                     <button
+                        type="button"
                         onClick={() => onAction('COPY')}
-                        className="flex-1 bg-primary hover:bg-primary-hover text-white font-semibold py-2.5 rounded flex items-center justify-center gap-2 transition-colors relative"
+                        className={`
+                            flex-1 font-mali font-bold text-lg py-2.5 px-4 flex items-center justify-center gap-2 
+                            hand-card hover:translate-y-[-2px] active:translate-y-[1px]
+                            ${status === 'copied' ? 'bg-[#d1fae5] text-success border-success' : 'text-ink-primary'}
+                        `}
                     >
                         {status === 'copied' ? (
-                            <><span>✓ Copied!</span></>
+                            <p>✓ Copied!</p>
                         ) : (
-                            <><span>Copy to clipboard</span></>
+                            <p>Copy to Note</p>
                         )}
                     </button>
 
                     {targetTabId && (
                         <button
+                            type="button"
                             onClick={() => onAction('SEND')}
-                            className="px-4 bg-surface border border-border hover:border-text-muted text-text-main rounded flex items-center justify-center gap-2 transition-all"
+                            className="bg-accent-blue/10 text-accent-blue p-3 hand-card hover:bg-accent-blue/20"
                             title="Send to Eragear AI"
                         >
-                            {status === 'success' ? <span className="text-success">✓</span> : <Icons.Send />}
+                             {status === 'success' ? <span className="text-success font-bold text-xl">✓</span> : <Icons.Send className="w-6 h-6" />}
                         </button>
                     )}
                 </div>

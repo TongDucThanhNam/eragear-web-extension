@@ -16,17 +16,15 @@ export default defineConfig({
     name: 'Eragear Copilot',
     description: 'AI Assistant for your browser',
     permissions: [
-      'cookies',      // To read session token
-      'activeTab',    // To read current tab content
-      'scripting',    // To inject scripts
-      'storage',      // To save settings
-      'tabs'          // [NEW] To manage tabs for relay
+      'activeTab',    // Allows access when user invokes the extension
+      'scripting',    // Allows injecting content scripts
+      'storage'       // Allows saving settings
     ],
     host_permissions: [
       '*://*.eragear.app/*',
       '*://localhost/*',
-      '*://*.google.com/*',      // [NEW] Relay Target
-      '*://*.google.com.vn/*',   // [NEW] Relay Target
+      '*://*.google.com/search*',
+      '*://*.google.com.vn/search*'
     ],
   },
   dev: {
