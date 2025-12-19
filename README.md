@@ -46,7 +46,7 @@ graph LR
     User[User @ Eragear App] -->|1. Ask Question| AI[Eragear AI]
     AI -->|2. Generate Query| Google[Opens Google Search Tab]
     Google -->|3. Extension Activates| Overlay[Copilot Overlay]
-    Overlay -->|4. User Reviews & Sends| AI_Rx[Eragear App (Receives URL/Snippet)]
+    Overlay -->|4. User Reviews & Sends| AI_Rx["Eragear App (Receives URL/Snippet)"]
     AI_Rx -->|5. AI Analyzes & Selects| URL[Target URL]
     URL -->|6. User Clicks| Page[Web Page]
     Page -->|7. Extension Clips| Content[Markdown Content]

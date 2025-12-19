@@ -2,9 +2,9 @@
 
 This document provides specific instructions for Firefox Add-ons reviewers to build the extension from the provided source code to ensure reproducibility.
 
-- **OS**: Ubuntu 24.04 LTS (Noble Numbat)
-- **Node**: v22.x
-- **NPM**: v10.x
+- **OS**: Ubuntu 20.04 LTS or higher    
+- **Node**: v22.x or higher
+- **Package Manager**: `bun` (v1.0.0 or higher)
 
 ## Steps
 
@@ -14,14 +14,14 @@ This document provides specific instructions for Firefox Add-ons reviewers to bu
 2.  **Install dependencies**:
     Open a terminal in the extracted directory and run:
     ```bash
-    npm ci
+    bun install
     ```
-    *Note: We use `npm ci` to ensure a clean install based on the lockfile.*
+    *Note: We use `bun install` for faster dependency resolution.*
 
 3.  **Build the extension**:
     Run the following command to generate the production build for Firefox:
     ```bash
-    npx wxt build -b firefox
+    bun run build:firefox
     ```
 
 4.  **Locate the output**:

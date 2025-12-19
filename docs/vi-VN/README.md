@@ -6,14 +6,32 @@
   <a href="../../README.md"><img alt="Back to English" src="https://img.shields.io/badge/Back_to-English-blue?style=flat-square"></a>
 </p>
 
-Dự án này là một browser extension được xây dựng bằng **WXT Framework** + **React** + **TailwindCSS**, mang đến trải nghiệm Studygram (sổ tay học tập) độc đáo ngay trên trình duyệt.
+**Eragear Web Copilot** là một "Cầu nối phía Client" (Client-side Bridge) kết nối trực tiếp ngữ cảnh duyệt web của bạn với không gian làm việc **Eragear AI**. Được thiết kế với triết lý **Human-in-the-Loop** (Người dùng trong vòng lặp), extension này trao quyền cho bạn kiểm soát luồng nghiên cứu trong khi AI đảm nhận phần việc đọc và tóm tắt nặng nhọc.
+
+Được xây dựng bằng **WXT Framework**, **React**, và **TailwindCSS**, extension mang đến giao diện "Studygram" độc đáo, biến việc nghiên cứu trở nên thú vị như đang viết một cuốn sổ tay cá nhân.
 
 ## 🌟 Tính Năng Chính
 
--   **Deep Search Integration**: Tự động hiển thị overlay "Copilot" trên trang kết quả Google Search khi được kích hoạt từ Web App.
--   **Smart Scraper**: Cào dữ liệu tìm kiếm an toàn và gửi về Eragear App để AI xử lý.
--   **Studygram UI**: Giao diện mang phong cách sổ tay, giấy note, washi tape tạo cảm giác thân thiện, sáng tạo.
--   **Cross-Browser**: Hỗ trợ tốt cho Chrome, Edge, Brave (Chromium) và Firefox.
+-   **Nghiên cứu Human-in-the-Loop**: Bạn nắm quyền kiểm soát. AI gợi ý tìm kiếm -> Bạn chọn link -> AI đọc nội dung bạn đã duyệt.
+-   **Client-side Bridge**: Dữ liệu của bạn di chuyển trực tiếp từ extension đến các tab `eragear.app` đang mở thông qua cơ chế nhắn tin bảo mật của trình duyệt. Không có server ẩn, không có API trung gian.
+-   **Deep Search Integration**: Tự động hiển thị overlay "Copilot" trên kết quả Google Search để giúp bạn lọc và gửi kết quả về AI.
+-   **Studygram UI**: Giao diện đẹp mắt được thiết kế như sổ tay học tập, với giấy note, băng dính washi và các nét vẽ tay.
+
+## 🔄 Cách Hoạt Động
+
+Quy trình hoàn toàn diễn ra ở phía **Client-side**:
+
+```mermaid
+graph LR
+    User[User @ Eragear App] -->|1. Đặt câu hỏi| AI[Eragear AI]
+    AI -->|2. Tạo truy vấn| Google[Mở Tab Google Search]
+    Google -->|3. Extension Kích hoạt| Overlay[Copilot Overlay]
+    Overlay -->|4. User Duyệt & Gửi| AI_Rx["Eragear App (Nhận URL/Snippet)"]
+    AI_Rx -->|5. AI Phân tích & Chọn| URL[URL Mục tiêu]
+    URL -->|6. User Click| Page[Trang Web]
+    Page -->|7. Extension Lưu| Content[Nội dung Markdown]
+    Content -->|8. Gửi về AI| Chat[Ngữ cảnh Eragear Chat]
+```
 
 ---
 
