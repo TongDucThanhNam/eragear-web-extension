@@ -1,0 +1,39 @@
+/* 
+  Local local font loading to comply with Manifest V3.
+  Download these fonts from Google Fonts and place them in the /public/fonts/ directory.
+*/
+
+/* Mali */
+@font-face {
+	font-family: "Mali";
+	src: url("/fonts/mali-regular.woff2") format("woff2");
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Mali";
+	src: url("/fonts/mali-bold.woff2") format("woff2");
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}
+
+/* Pacifico */
+@font-face {
+	font-family: "Pacifico";
+	src: url("/fonts/pacifico-regular.woff2") format("woff2");
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+/* Patrick Hand */
+@font-face {
+	font-family: "Patrick Hand";
+	src: url("/fonts/patrick-hand-regular.woff2") format("woff2");
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}

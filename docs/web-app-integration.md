@@ -56,11 +56,11 @@ export function SearchToolCard({ query, onContinue }: { query: string, onContinu
   const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(query)}&utm_source=eragear.app`;
 
   return (
-    <div className="border rounded-lg p-4 bg-white shadow-sm space-y-4">
+    <div className="border p-4 bg-white shadow-sm space-y-4">
       {/* Step 1: Search Instruction */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="bg-blue-100 text-blue-600 p-2 rounded-full">🔍</div>
+          <div className="bg-blue-100 text-blue-600 p-2 ">🔍</div>
           <div>
             <h3 className="font-bold text-sm">Action Required: Search "{query}"</h3>
             <p className="text-xs text-gray-500">Please search and select relevant pages.</p>
@@ -70,7 +70,7 @@ export function SearchToolCard({ query, onContinue }: { query: string, onContinu
           href={searchUrl} 
           target="_blank" 
           rel="noreferrer"
-          className="bg-blue-600 text-white text-xs px-3 py-2 rounded hover:bg-blue-700"
+          className="bg-blue-600 text-white text-xs px-3 py-2  hover:bg-blue-700"
         >
           Open Google Search ↗
         </a>
@@ -82,7 +82,7 @@ export function SearchToolCard({ query, onContinue }: { query: string, onContinu
           <p className="text-xs font-semibold text-gray-600">Results from Extension:</p>
           <div className="grid gap-2 max-h-60 overflow-y-auto">
             {searchResults.map((result, idx) => (
-              <div key={idx} className="p-2 border rounded hover:bg-gray-50 flex justify-between items-center group">
+              <div key={idx} className="p-2 border  hover:bg-gray-50 flex justify-between items-center group">
                 <div className="flex-1 min-w-0">
                   <a href={result.url} target="_blank" className="text-sm font-medium text-blue-600 truncate block hover:underline">
                     {result.title}
@@ -97,13 +97,13 @@ export function SearchToolCard({ query, onContinue }: { query: string, onContinu
 
       {/* Step 3: Staging Area (Collected Pages) */}
       {collectedPages.length > 0 && (
-        <div className="space-y-2 border-t pt-3 bg-green-50/50 p-2 rounded">
+        <div className="space-y-2 border-t pt-3 bg-green-50/50 p-2">
           <div className="flex justify-between items-center">
             <p className="text-xs font-semibold text-green-700">Collected Pages ({collectedPages.length})</p>
           </div>
           <div className="flex flex-wrap gap-2">
             {collectedPages.map((page, idx) => (
-              <div key={idx} className="flex items-center gap-1 bg-white border px-2 py-1 rounded shadow-sm">
+              <div key={idx} className="flex items-center gap-1 bg-white border px-2 py-1 shadow-sm">
                 <span className="text-xs max-w-[150px] truncate" title={page.title}>{page.title}</span>
               </div>
             ))}
@@ -115,7 +115,7 @@ export function SearchToolCard({ query, onContinue }: { query: string, onContinu
       <button 
         onClick={() => onContinue(JSON.stringify(collectedPages))}
         disabled={collectedPages.length === 0}
-        className="w-full bg-black text-white py-2 rounded disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full bg-black text-white py-2 disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {collectedPages.length === 0 ? "Collect at least 1 page..." : "✅ Finish & Reply"}
       </button>

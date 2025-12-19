@@ -1,75 +1,180 @@
-Dự án sử dụng mô hình **WXT (Web Extension Framework)** với cấu trúc Entrypoints:
+![cover-v5-optimized](/src/assets/eragear_promo_tile.png)
 
+<p align="center">
+  📌 <a href="https://eragear.app">Introducing Eragear Copilot: Your AI Study Companion</a>
+</p>
+
+<p align="center">
+  <a href="https://eragear.app">Eragear Cloud</a> ·
+  <a href="https://github.com/TongDucThanhNam/eragear-web-extension">Source Code</a> ·
+  <a href="./docs/vi-VN/README.md">Documentation</a>
+</p>
+
+<p align="center">
+    <a href="https://eragear.app" target="_blank">
+        <img alt="Static Badge" src="https://img.shields.io/badge/Product-F04438"></a>
+    <a href="https://eragear.app/pricing" target="_blank">
+        <img alt="Static Badge" src="https://img.shields.io/badge/free-pricing?logo=free&color=%20%23155EEF&label=pricing&labelColor=%20%23528bff"></a>
+    <a href="https://github.com/TongDucThanhNam/eragear-web-extension" target="_blank">
+        <img alt="Commits last month" src="https://img.shields.io/github/commit-activity/m/TongDucThanhNam/eragear-web-extension?labelColor=%20%2332b583&color=%20%2312b76a"></a>
+    <a href="https://github.com/TongDucThanhNam/eragear-web-extension/issues" target="_blank">
+        <img alt="Issues closed" src="https://img.shields.io/github/issues-search?query=repo%3ATongDucThanhNam%2Feragear-web-extension%20is%3Aclosed&label=issues%20closed&labelColor=%20%237d89b0&color=%20%235d6b98"></a>
+</p>
+
+<p align="center">
+  <a href="./README.md"><img alt="README in English" src="https://img.shields.io/badge/English-d9d9d9"></a>
+  <a href="./docs/vi-VN/README.md"><img alt="README Tiếng Việt" src="https://img.shields.io/badge/Ti%E1%BA%BFng%20Vi%E1%BB%87t-d9d9d9"></a>
+</p>
+
+**Eragear Web Copilot** is a "Client-side Bridge" that connects your browsing context directly to your **Eragear AI** workspace. Designed with a **Human-in-the-Loop** philosophy, it empowers you to control the research flow while AI handles the heavy lifting of reading and summarizing.
+
+Built with **WXT Framework**, **React**, and **TailwindCSS**, it features a unique "Studygram" aesthetic that makes research feel like crafting a personal notebook.
+
+## 🌟 Key Features
+
+-   **Human-in-the-Loop Research**: You are in control. AI suggests searches -> You choose what to click -> AI reads what you verify.
+-   **Client-side Bridge**: Your data flows directly from the extension to your open `eragear.app` tabs via secure browser messaging. No hidden servers, no API middleman.
+-   **Deep Search Integration**: Automatically displays a "Copilot" overlay on Google Search results to help you filter and send results to AI.
+-   **Studygram UI**: A visually pleasing interface designed like a study notebook, featuring sticky notes, washi tapes, and hand-drawn elements.
+
+## 🔄 How it Works
+
+The workflow is entirely **Client-side**:
+
+```mermaid
+graph LR
+    User[User @ Eragear App] -->|1. Ask Question| AI[Eragear AI]
+    AI -->|2. Generate Query| Google[Opens Google Search Tab]
+    Google -->|3. Extension Activates| Overlay[Copilot Overlay]
+    Overlay -->|4. User Reviews & Sends| AI_Rx[Eragear App (Receives URL/Snippet)]
+    AI_Rx -->|5. AI Analyzes & Selects| URL[Target URL]
+    URL -->|6. User Clicks| Page[Web Page]
+    Page -->|7. Extension Clips| Content[Markdown Content]
+    Content -->|8. Send to AI| Chat[Eragear Chat Context]
 ```
-entrypoints/
-├── background.ts         # Tổng đài điều phối (Router)
-├── bridge.content.ts     # Cầu nối chạy trên localhost/eragear.app
-├── google.content.ts     # Thợ đào dữ liệu chạy trên google.com
-├── popup/                # Giao diện chính (React + Tailwind)
-│   ├── App.tsx           # Logic Clipper & UI
-│   ├── App.css           # Studygram Styles (Hand-drawn classes)
-└── ...
-```
-
-### Relay Pattern (Cơ chế hoạt động)
-
-1.  **Eragear App** gửi sự kiện `window.postMessage({ type: 'ERAGEAR_REQUEST_SEARCH' })`.
-2.  **Bridge Content Script** bắt sự kiện -> Gửi tin nhắn `CMD_SEARCH` cho Extension Runtime.
-3.  **Background Script** nhận lệnh -> Mở tab Google Search (Active: false).
-4.  **Google Content Script** chạy khi trang load -> Cào dữ liệu -> Gửi `DATA_SEARCH_RESULTS`.
-5.  **Background Script** đóng tab Google -> Forward dữ liệu về tab Eragear ban đầu.
-6.  **Bridge** nhận dữ liệu -> `window.postMessage` trả lại cho Web App.
 
 ---
+
+## 🛠️ System Requirements
+
+Before you begin, ensure you have the following installed:
+
+-   **Node.js**: Version 18 or higher (v20 LTS recommended).
+-   **Package Manager**: `bun` (Recommended) or `npm`/`pnpm`.
+    -   *This extension is optimized for Bun.*
+
+---
+
+## 🚀 Quick Start (Step-by-Step)
+
+### 1. Get the Source Code
+
+```bash
+git clone https://github.com/TongDucThanhNam/eragear-web-extension.git
+cd eragear-web-extension
+```
+
+### 2. Install Dependencies
+
+```bash
+bun install
+# Or: npm install
+```
+
+---
+
+## 💻 Development Guide
+
+Run the development environment with Hot Module Replacement (HMR).
+
+### For Chrome/Chromium
+
+```bash
+bun run dev
+```
+*This command will automatically open a separate Chrome instance with the extension loaded.*
+
+### For Firefox
+
+```bash
+bun run dev:firefox
+```
+*Similarly, this will open Firefox Developer Edition (if installed) or standard Firefox.*
+
+> **Note**: If you encounter a "Profile Missing" error on Linux/Snap, use `bun run dev:firefox` with a manually configured profile in `wxt.config.ts`.
+
+---
+
+## 📦 Build & Publish
+
+When you are ready to publish the extension.
+
+### 1. Build Production
+
+This creates an optimized (minified) extension folder.
+
+```bash
+# Build for Chrome (MV3)
+bun run build
+
+# Build for Firefox (MV2 - More stable for scraping tools)
+bun run build:firefox
+```
+
+artifacts will be located in:
+-   Chrome: `.output/chrome-mv3`
+-   Firefox: `.output/firefox-mv2`
+
+### 2. Package for Store (ZIP)
+
+```bash
+# Create .zip for Chrome
+bun run zip
+
+# Create .zip for Firefox
+bun run zip:firefox
+```
+
+ZIP files will be generated in the `.output/` folder.
+
+---
+
+## 📂 Project Structure
+
+```
+.
+├── assets/                 # Static assets (images, fonts, base css)
+├── components/             # Shared React Components
+├── entrypoints/            # Extension Entrypoints
+│   ├── background.ts       # Service Worker (Background logic)
+│   ├── content.ts          # Generic Content Script
+│   ├── google.content.ts   # Google Search specific script
+│   ├── google_overlay.content.tsx # React-based Overlay UI
+│   └── popup/              # Extension Popup UI
+├── public/                 # Public files (manifest, icons)
+├── utils/                  # Utility functions
+├── wxt.config.ts           # Main WXT configuration
+└── tailwind.config.js      # Studygram UI configuration
+```
 
 ## 🎨 Studygram Design System
 
-Giao diện được thiết kế theo phong cách sổ tay học tập (Studygram):
+The extension uses a custom design system with tailored utility classes in `tailwind.config.js`:
 
--   **Colors**: Nền giấy kem (`#FFF7EA`), Mực xanh đen (`#1F2937`), Note vàng (`#FFF9C4`).
--   **Fonts**:
-    -   Headers: *Pacifico* (Script/Bay bổng).
-    -   Sub-headers: *Mali* (Tròn trịa/Cute).
-    -   Body: *Patrick Hand* (Viết tay/Dễ đọc).
--   **Components**:
-    -   `.hand-card`: Card có viền vẽ tay và bóng đổ lệch.
-    -   `.sticky-note`: Giấy nhớ ghi chú đoạn highlight.
-    -   `.washi-tape`: Băng dính trang trí.
+-   `font-pacifico`: Hand-written font for large headers.
+-   `font-mali`: Cute font for short text.
+-   `font-patrick`: Readable font for body text.
+-   `.sticky-note`: Creates a sticky note effect.
+-   `.washi-tape`: Creates a decorative tape effect.
 
 ---
 
-## 🚀 Cài Đặt & Phát Triển
+## 📝 Notes for Reviewers (Firefox/Chrome)
 
-### Yêu cầu
--   Node.js 18+
--   Bun (Recommended)
-
-### Chạy Local (Dev Mode)
-```bash
-# Cài đặt dependencies
-bun install
-
-# Chạy dev server (Hỗ trợ HMR)
-bun run dev
-```
-Extension sẽ tự động load vào Chrome/Chromium.
-
-### Build Production
-```bash
-bun run build
-# Kết quả tại thư mục .output/chrome-mv3
-```
-
-### Load vào Chrome thật
-1.  Truy cập `chrome://extensions`.
-2.  Bật **Developer mode**.
-3.  Chọn **Load unpacked** -> trỏ vào thư mục `.output/chrome-mv3`.
+If you are a reviewer checking the source code:
+1.  Please read `SOURCE_CODE_REVIEW.md` for specific build instructions from the source.
+2.  The project does not use obfuscated code, only standard bundler output (Vite).
 
 ---
 
-## ⚠️ Notes
--   **Permissions**: Extension yêu cầu quyền rộng (`tabs`, `host_permissions` cho Google) để thực hiện tính năng Relay. Cần giải trình rõ nếu đưa lên Store.
--   **CSS**: Sử dụng `tailwind.config.cjs` và `postcss.config.cjs` để tránh lỗi build trong môi trường Extension.
-
----
-*Built with ❤️ by Eragear Team*
+*© 2025 Eragear Team.*

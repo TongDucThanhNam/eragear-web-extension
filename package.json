@@ -1,8 +1,8 @@
 {
-  "name": "wxt-react-starter",
-  "description": "manifest.json description",
+  "name": "eragear-web-copilot",
+  "description": "Eragear Web Copilot - Browser extension for Eragear AI",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "wxt",
@@ -15,11 +15,11 @@
     "postinstall": "wxt prepare"
   },
   "dependencies": {
-    "@mozilla/readability": "^0.6.0",
+    "@joplin/turndown-plugin-gfm": "^1.0.64",
+    "prettier": "^3.7.4",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
-    "turndown": "^7.2.2",
-    "turndown-plugin-gfm": "^1.0.2"
+    "turndown": "^7.2.2"
   },
   "devDependencies": {
     "@types/dompurify": "^3.2.0",

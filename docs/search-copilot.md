@@ -7,7 +7,7 @@ This document outlines the implementation of the **Eragear Search Copilot**, a "
 The Search Copilot allows the Eragear AI to request a Google Search. The user performs the search, and an **In-Page Overlay** appears on Google, allowing the user to select and send the best results back to the AI context.
 
 **Key Capabilities:**
-*   **Auto-Trigger**: Activated via `utm_source=eragear` in the URL.
+*   **Auto-Trigger**: Activated via `utm_source=eragear.app` in the URL.
 *   **Session Persistence**: Stays active during the entire search session (pagination, query refinement) using `sessionStorage`.
 *   **Smart Scraping**: robustly extracts titles, URLs, and snippets from various Google Search layouts.
 *   **Secure Handoff**: Communicates with the Eragear Web App via a verified Bridge mechanism.
@@ -39,7 +39,7 @@ To enable this feature in the Eragear Web App, use the provided `SearchToolCard`
 
 **Link Format:**
 ```typescript
-const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(query)}&utm_source=eragear`;
+const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(query)}&utm_source=eragear.app`;
 ```
 
 **Listener Hook:**

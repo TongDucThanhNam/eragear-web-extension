@@ -1,3 +1,6 @@
+# Project instructions
+- Project name: Eragear Web Copilot
+- Project description: Eragear Web Copilot is a browser extension that allows users to interact with Eragear AI (or can be in any other AI in the future) using a web interface.
 
 Project structure should look like this
 ```files

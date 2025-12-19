@@ -1,6 +1,35 @@
 import { browser } from 'wxt/browser';
 
+
 export default defineBackground(() => {
+  // Listen for keyboard shortcuts
+  browser.commands.onCommand.addListener(async (command) => {
+    console.log(`Command triggered: ${command}`);
+
+    if (command === 'quick-clip-page') {
+      const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+      
+      if (tab?.id) {
+        try {
+          // Send command to content script to extract markdown
+          // Note: content.ts must be listening for 'CMD_EXTRACT_CONTENT'
+          const response = await browser.tabs.sendMessage(tab.id, { 
+            type: 'CMD_EXTRACT_CONTENT' 
+          });
+          
+          console.log('Quick clip response:', response);
+          
+          // Using browser.runtime.sendMessage to notify Bridge -> Web App if needed
+          // Or just log it for now as per instructions. 
+          // Note: To send to Eragear App, we would reuse the broadcast logic below if we wanted to save it directly.
+          
+        } catch (error) {
+          console.error('Failed to execute quick clip:', error);
+        }
+      }
+    }
+  });
+
   browser.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
 
     // CASE 1: Web App requests a search (Optional now, as user can just click link)

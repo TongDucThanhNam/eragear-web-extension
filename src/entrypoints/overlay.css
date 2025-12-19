@@ -1,6 +1,8 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+/* @import "../assets/fonts.css"; */
+
 
 /* Custom Overlay Styles (if needed beyond Tailwind) */
 .eragear-overlay-wrapper {
@@ -84,11 +86,11 @@
 	/* Sticky Note */
 	.sticky-note {
 		@apply relative w-min min-h-[180px] p-8 text-base leading-relaxed;
-		background-color: #fff9c4;
+		background-color: #fff176;
 		color: #333;
 		box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.1);
 		border: 1px solid rgba(0, 0, 0, 0.05);
-		border-radius: 12px;
+		/* border-radius: 12px; */
 		transform: rotate(-2deg);
 		transition:
 			transform 0.3s ease,
