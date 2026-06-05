@@ -14,19 +14,6 @@ export interface ExtractedContent {
 }
 
 
-function getElementHTML(element: Element): string {
-	const serializer = new XMLSerializer();
-	let result = '';
-	Array.from(element.childNodes).forEach(node => {
-		if (node.nodeType === Node.ELEMENT_NODE) {
-			result += serializer.serializeToString(node);
-		} else if (node.nodeType === Node.TEXT_NODE) {
-			result += node.textContent;
-		}
-	});
-	return result;
-}
-
 export async function parseWebpageToMarkdown(document: Document): Promise<ExtractedContent> {
 	// 1. Extract metadata manually
 	const title =
@@ -245,7 +232,7 @@ function cleanNode(node: Element): void {
 		try {
 			const elements = node.querySelectorAll(selector);
 			elements.forEach((el) => el.remove());
-		} catch (e) {
+		} catch {
 			// Ignore invalid selector errors if any
 			console.warn("Invalid selector in cleanNode:", selector);
 		}

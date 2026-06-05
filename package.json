@@ -1,37 +1,49 @@
 {
-  "name": "eragear-web-copilot",
-  "description": "Eragear Web Copilot - Browser extension for Eragear AI",
-  "private": true,
-  "version": "1.0.0",
-  "type": "module",
-  "scripts": {
-    "dev": "wxt",
-    "dev:firefox": "wxt -b firefox",
-    "build": "wxt build",
-    "build:firefox": "wxt build -b firefox",
-    "zip": "wxt zip",
-    "zip:firefox": "wxt zip -b firefox",
-    "compile": "tsc --noEmit",
-    "postinstall": "wxt prepare"
-  },
-  "dependencies": {
-    "@joplin/turndown-plugin-gfm": "^1.0.64",
-    "prettier": "^3.7.4",
-    "react": "^19.1.1",
-    "react-dom": "^19.1.1",
-    "turndown": "^7.2.2"
-  },
-  "devDependencies": {
-    "@types/dompurify": "^3.2.0",
-    "@types/react": "^19.1.12",
-    "@types/react-dom": "^19.1.9",
-    "@types/turndown": "^5.0.6",
-    "@wxt-dev/module-react": "^1.1.3",
-    "autoprefixer": "^10.4.23",
-    "dompurify": "^3.3.1",
-    "postcss": "^8.5.6",
-    "tailwindcss": "3.4.17",
-    "typescript": "^5.9.2",
-    "wxt": "^0.20.6"
-  }
+	"name": "eragear-web-copilot",
+	"description": "Eragear Web Copilot - Browser extension for Eragear AI",
+	"private": true,
+	"version": "1.0.1",
+	"type": "module",
+	"scripts": {
+		"dev": "wxt",
+		"dev:firefox": "wxt -b firefox",
+		"build": "wxt build",
+		"build:firefox": "wxt build -b firefox",
+		"zip": "wxt zip",
+		"zip:firefox": "wxt zip -b firefox",
+		"compile": "tsc --noEmit",
+		"lint": "eslint src --max-warnings=0",
+		"lint:fix": "eslint src --fix",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"format": "prettier --write .",
+		"postinstall": "wxt prepare"
+	},
+	"dependencies": {
+		"@joplin/turndown-plugin-gfm": "^1.0.64",
+		"prettier": "^3.7.4",
+		"react": "^19.1.1",
+		"react-dom": "^19.1.1",
+		"turndown": "^7.2.2"
+	},
+	"devDependencies": {
+		"@eslint/js": "^9.26.0",
+		"@types/dompurify": "^3.2.0",
+		"@types/jsdom": "^28.0.1",
+		"@types/react": "^19.1.12",
+		"@types/react-dom": "^19.1.9",
+		"@types/turndown": "^5.0.6",
+		"@vitejs/plugin-react": "^4.4.1",
+		"@wxt-dev/module-react": "^1.1.3",
+		"autoprefixer": "^10.4.23",
+		"dompurify": "^3.3.1",
+		"eslint": "^9.26.0",
+		"jsdom": "^29.0.2",
+		"postcss": "^8.5.6",
+		"tailwindcss": "3.4.17",
+		"typescript": "^5.9.2",
+		"typescript-eslint": "^8.28.0",
+		"vitest": "^3.1.4",
+		"wxt": "^0.20.6"
+	}
 }

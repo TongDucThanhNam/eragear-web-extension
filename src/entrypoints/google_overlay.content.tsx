@@ -1,277 +1,214 @@
 import ReactDOM from "react-dom/client";
-// import { ContentScriptContext } from 'wxt/client';
+import type { MutableRefObject, ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { browser } from "wxt/browser";
+import { createShadowRootUi } from "wxt/utils/content-script-ui/shadow-root";
+import type { ContentScriptContext } from "wxt/utils/content-script-context";
+import { GOOGLE_SEARCH_HOST_MATCHES } from "@/constants/hosts";
+import {
+  ERAGEAR_SESSION_KEY,
+  ERAGEAR_UTM_PARAM,
+  ERAGEAR_UTM_SOURCE,
+} from "@/constants/eragear";
+import { scrapeGoogleResults } from "@/utils/google-search";
+import { isContextInvalidatedError } from "@/utils/extension-errors";
 import "./overlay.css";
 
 export default defineContentScript({
-	matches: ["*://*.google.com/search*", "*://*.google.com.vn/search*"],
-	cssInjectionMode: "ui",
+  matches: GOOGLE_SEARCH_HOST_MATCHES,
+  cssInjectionMode: "ui",
 
-	async main(ctx: any) {
-		// 1. Check if triggered by Eragear (or if session persists)
-		const urlParams = new URLSearchParams(window.location.search);
-		const isEragearTrigger = urlParams.get("utm_source") === "eragear.app";
+  async main(ctx: ContentScriptContext) {
+    const urlParams = new URLSearchParams(window.location.search);
+    if (!isEragearSessionActive(urlParams)) {
+      return;
+    }
 
-		// Persist session if triggered
-		if (isEragearTrigger) {
-			sessionStorage.setItem("eragear_active", "true");
-		}
+    const ui = await createShadowRootUi(ctx, {
+      name: "eragear-google-overlay",
+      position: "inline",
+      onMount: (container) => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "eragear-overlay-wrapper";
+        container.append(wrapper);
 
-		const isActiveSession = sessionStorage.getItem("eragear_active") === "true";
+        const root = ReactDOM.createRoot(wrapper);
+        root.render(<SearchCopilotCard />);
+        return root;
+      },
+      onRemove: (root) => {
+        root?.unmount();
+      },
+    });
 
-		if (!isActiveSession) {
-			console.log("Overlay: Not an active Eragear session.");
-			return;
-		}
-
-		// 2. Create UI using Shadow Root
-		const ui = await createShadowRootUi(ctx, {
-			name: "eragear-google-overlay",
-			position: "inline",
-			onMount: (container) => {
-				const wrapper = document.createElement("div");
-				wrapper.className = "eragear-overlay-wrapper";
-				container.append(wrapper);
-
-				const root = ReactDOM.createRoot(wrapper);
-				root.render(<GoogleFloatingCard />);
-				return root;
-			},
-			onRemove: (root) => {
-				root?.unmount();
-			},
-		});
-
-		ui.mount();
-	},
+    ui.mount();
+    ctx.onInvalidated(() => {
+      ui.remove();
+    });
+  },
 });
 
-// --- COMPONENT ---
+type SendStatus = "idle" | "sending" | "success" | "error";
 
-function GoogleFloatingCard() {
-	const [status, setStatus] = useState<
-		"idle" | "sending" | "success" | "error"
-	>("idle");
-	const [visible, setVisible] = useState(true);
+const STATUS_LABELS: Record<SendStatus, string> = {
+  idle: "Save result",
+  sending: "Sending...",
+  success: "Saved! ✦",
+  error: "Error",
+};
 
-	if (!visible) return null;
+function SearchCopilotCard() {
+  const [status, setStatus] = useState<SendStatus>("idle");
+  const [visible, setVisible] = useState(true);
+  const timeoutRef = useRef<number | null>(null);
 
-	const handleSend = async () => {
-		setStatus("sending");
-		try {
-			const results = scrapeGoogleResults();
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) {
+        window.clearTimeout(timeoutRef.current);
+      }
+    };
+  }, []);
 
-			await browser.runtime.sendMessage({
-				type: "CMD_FORWARD_SEARCH_RESULTS",
-				data: results,
-			});
+  const handleSend = async () => {
+    setStatus("sending");
+    try {
+      const results = scrapeGoogleResults(document);
+      await browser.runtime.sendMessage({
+        type: "CMD_FORWARD_SEARCH_RESULTS",
+        data: results,
+      });
+      setStatus("success");
+      resetStatusAfter(5000, timeoutRef, setStatus);
+    } catch (error) {
+      if (isContextInvalidatedError(error)) {
+        return;
+      }
+      console.error(error);
+      setStatus("error");
+      resetStatusAfter(3000, timeoutRef, setStatus);
+    }
+  };
 
-			setStatus("success");
+  if (!visible) {
+    return null;
+  }
 
-			// Auto-reset to idle after 5 seconds
-			setTimeout(() => {
-				setStatus("idle");
-			}, 5000);
-		} catch (e) {
-			console.error(e);
-			setStatus("error");
-			setTimeout(() => setStatus("idle"), 3000);
-		}
-	};
-
-	return (
-		<div className="fixed bottom-8 right-8 z-[9999] animate-slide-in pointer-events-none">
-			{/* 
-                Wrapper is pointer-events-none so it doesn't block clicks around the note. 
-                The note itself will re-enable pointer-events.
-            */}
-
-			{/* Sticky Note Component */}
-			<div className="sticky-note pointer-events-auto w-auto max-w-[260px] sm:max-w-[280px] shadow-xl !p-5 !min-h-0">
-				{/* Header */}
-				<div className="flex items-start justify-between mb-3 relative z-10">
-					<div className="flex items-center gap-2">
-						{/* Smaller, simpler logo for sticky note vibe */}
-						<div className="text-xl animate-bounce-slow">📌</div>
-						<div className="flex flex-col">
-							<h3 className="font-pacifico text-ink-primary text-lg leading-none">
-								Copilot
-							</h3>
-							<span className="font-mali text-ink-secondary text-[9px] uppercase tracking-wider">
-								Web Assistant
-							</span>
-						</div>
-					</div>
-					<button
-						type="button"
-						onClick={() => setVisible(false)}
-						className="text-ink-secondary hover:text-accent-rose transition-colors p-1"
-						aria-label="Close"
-					>
-						<svg
-							className="w-4 h-4"
-							fill="none"
-							viewBox="0 0 24 24"
-							stroke="currentColor"
-						>
-							<title>Close</title>
-							<path
-								strokeLinecap="round"
-								strokeLinejoin="round"
-								strokeWidth="2.5"
-								d="M6 18L18 6M6 6l12 12"
-							/>
-						</svg>
-					</button>
-				</div>
-
-				{/* Content */}
-				<div className="mb-4 font-patrick text-base text-ink-primary leading-snug">
-					<p>
-						Looks like you're researching! Send these{" "}
-						<span className="hl-pink font-bold px-1">search results</span> to
-						Eragear?
-					</p>
-				</div>
-
-				{/* Actions */}
-				<button
-					type="button"
-					onClick={handleSend}
-					disabled={status === "sending" || status === "success"}
-					className={`w-full relative border-[2px] border-slate-800 font-mali font-bold text-base py-1.5 px-3 transition-transform duration-200 active:scale-95
-                        ${
-													status === "success"
-														? "bg-emerald-100 text-emerald-800 border-emerald-800"
-														: "bg-white text-ink-primary hover:bg-slate-50"
-												}
-                        /* Hand-drawn button rounding */
-                        shadow-[2px_2px_0px_rgba(0,0,0,0.8)]
-                    `}
-				>
-					<div className="flex items-center justify-center gap-2">
-						{status === "sending" && (
-							<>
-								<svg
-									className="animate-spin -ml-1 h-4 w-4 text-ink-primary"
-									xmlns="http://www.w3.org/2000/svg"
-									fill="none"
-									viewBox="0 0 24 24"
-								>
-									<title>Sending...</title>
-									<circle
-										className="opacity-25"
-										cx="12"
-										cy="12"
-										r="10"
-										stroke="currentColor"
-										strokeWidth="4"
-									></circle>
-									<path
-										className="opacity-75"
-										fill="currentColor"
-										d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-									></path>
-								</svg>
-								<span>Sending...</span>
-							</>
-						)}
-
-						{status === "success" && <span>Sent! ✨</span>}
-
-						{status === "idle" && (
-							<>
-								<span>Yes, save it!</span>
-								<svg
-									className="w-4 h-4 stroke-2"
-									fill="none"
-									stroke="currentColor"
-									viewBox="0 0 24 24"
-								>
-									<title>Send</title>
-									<path
-										strokeLinecap="round"
-										strokeLinejoin="round"
-										d="M13 7l5 5m0 0l-5 5m5-5H6"
-									></path>
-								</svg>
-							</>
-						)}
-
-						{status === "error" && <span>Error 😔</span>}
-					</div>
-				</button>
-			</div>
-		</div>
-	);
+  return (
+    <OverlayContainer>
+      <EditorialCard>
+        <CardHeader onClose={() => setVisible(false)} />
+        <SearchBody />
+        <ActionButton status={status} onSend={handleSend} />
+      </EditorialCard>
+    </OverlayContainer>
+  );
 }
 
-// --- SCRAPER (Duplicated for isolation) ---
-function scrapeGoogleResults() {
-	const results: { title: string; url: string; snippet: string }[] = [];
-	const seenUrls = new Set<string>();
+function OverlayContainer({ children }: { children: ReactNode }) {
+  return (
+    <div className="fixed bottom-8 right-8 z-[9999] animate-fade-in pointer-events-none">
+      {children}
+    </div>
+  );
+}
 
-	const addResult = (
-		title: string | null | undefined,
-		url: string | null | undefined,
-		snippet: string | null | undefined,
-	) => {
-		if (!title || !url) return;
-		try {
-			if (url.startsWith("/url?q=")) {
-				url = new URLSearchParams(url.split("?")[1]).get("q");
-			}
-			if (!url || !url.startsWith("http")) return;
-			if (seenUrls.has(url)) return;
+function EditorialCard({ children }: { children: ReactNode }) {
+  return (
+    <div className="editorial-card pointer-events-auto w-[280px] bg-[#F9F8F6] border border-[#1A1A1A]/10 p-5 shadow-[0_8px_32px_rgba(0,0,0,0.08)]">
+      {children}
+    </div>
+  );
+}
 
-			results.push({
-				title: title.trim(),
-				url: url,
-				snippet: (snippet || "").trim(),
-			});
-			seenUrls.add(url);
-		} catch (e) {}
-	};
+function CardHeader({ onClose }: { onClose: () => void }) {
+  return (
+    <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#1A1A1A]/10">
+      <div className="flex items-center gap-2">
+        <span className="text-lg">✦</span>
+        <div>
+          <h3 className="font-['Playfair_Display'] text-base text-[#1A1A1A] leading-tight">
+            Search Copilot
+          </h3>
+          <span className="text-[9px] uppercase tracking-[0.25em] text-[#6C6863]">
+            Eragear AI
+          </span>
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={onClose}
+        className="w-7 h-7 flex items-center justify-center text-[#6C6863] hover:text-[#1A1A1A] transition-colors duration-300"
+        aria-label="Close"
+      >
+        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+  );
+}
 
-	// Strategy 1: Standard Search Results (div.g)
-	document.querySelectorAll("div.g").forEach((el) => {
-		const titleEl = el.querySelector("h3");
-		const linkEl = el.querySelector("a");
-		const snippetEl =
-			el.querySelector('div[style*="-webkit-line-clamp"]') ||
-			el.querySelector('div[data-sncf="1"]');
-		addResult(
-			titleEl?.textContent,
-			linkEl?.getAttribute("href"),
-			snippetEl?.textContent,
-		);
-	});
+function SearchBody() {
+  return (
+    <div className="mb-4">
+      <p className="font-['Inter'] text-sm text-[#1A1A1A] leading-relaxed">
+        Found search results.{" "}
+        <span className="bg-[#EBE5DE] px-1">Save</span> to Eragear?
+      </p>
+    </div>
+  );
+}
 
-	// Strategy 2: Video/Featured wrappers
-	if (results.length < 3) {
-		document.querySelectorAll("div[data-hveid], div.MjYud").forEach((el) => {
-			const titleEl = el.querySelector("h3");
-			const linkEl = el.querySelector("a");
-			const snippetEl = el.querySelector("div.VwiC3b");
-			addResult(
-				titleEl?.textContent,
-				linkEl?.getAttribute("href"),
-				snippetEl?.textContent,
-			);
-		});
-	}
+function ActionButton({
+  status,
+  onSend,
+}: {
+  status: SendStatus;
+  onSend: () => void;
+}) {
+  const isDisabled = status === "sending" || status === "success";
 
-	// Strategy 3: "Nuclear" Fallback
-	if (results.length < 3) {
-		document.querySelectorAll("a").forEach((linkEl) => {
-			const h3 = linkEl.querySelector("h3");
-			if (h3) {
-				const parent = linkEl.closest("div");
-				const snippet = parent?.textContent?.substring(0, 150) || "";
-				addResult(h3.textContent, linkEl.getAttribute("href"), snippet);
-			}
-		});
-	}
+  const baseClasses = "w-full relative h-11 flex items-center justify-center overflow-hidden border transition-all duration-500 ease-[0.25,0.46,0.45,0.94]";
 
-	return results.slice(0, 10);
+  const stateClasses = {
+    idle: "bg-[#1A1A1A] border-[#1A1A1A] text-white hover:shadow-[0_8px_24px_rgba(0,0,0,0.2)]",
+    sending: "bg-[#1A1A1A]/80 border-[#1A1A1A]/80 text-white/70 cursor-wait",
+    success: "bg-[#D4AF37] border-[#D4AF37] text-[#1A1A1A]",
+    error: "bg-red-900 border-red-900 text-white",
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={onSend}
+      disabled={isDisabled}
+      className={`${baseClasses} ${stateClasses[status]}`}
+    >
+      <span className="relative z-10 font-['Inter'] text-xs uppercase tracking-[0.2em] font-medium">
+        {STATUS_LABELS[status]}
+      </span>
+    </button>
+  );
+}
+
+function resetStatusAfter(
+  delayMs: number,
+  timeoutRef: MutableRefObject<number | null>,
+  setStatus: (status: SendStatus) => void,
+) {
+  if (timeoutRef.current) {
+    window.clearTimeout(timeoutRef.current);
+  }
+  timeoutRef.current = window.setTimeout(() => {
+    setStatus("idle");
+  }, delayMs);
+}
+
+function isEragearSessionActive(params: URLSearchParams): boolean {
+  const isTriggered = params.get(ERAGEAR_UTM_PARAM) === ERAGEAR_UTM_SOURCE;
+  if (isTriggered) {
+    sessionStorage.setItem(ERAGEAR_SESSION_KEY, "true");
+  }
+  return sessionStorage.getItem(ERAGEAR_SESSION_KEY) === "true";
 }

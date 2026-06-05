@@ -10,25 +10,42 @@ This hook listens for messages sent by the Extension Bridge.
 // apps/web/src/hooks/useExtensionListener.ts
 import { useEffect, useState } from 'react';
 
-export type ScrapedPage = { url: string; title: string; content: string };
 export type SearchResult = { title: string; url: string; snippet: string };
+export type ReadPayload = {
+  title: string;
+  url: string;
+  content: string;
+  excerpt: string;
+  author: string;
+  published: string;
+  created: string;
+  description: string;
+  tags: string[];
+  siteName: string;
+};
+
+export type ExtensionMessage =
+  | { type: 'ERAGEAR_RECEIVE_SEARCH'; data: SearchResult[] }
+  | { type: 'ERAGEAR_RECEIVE_READ'; data: ReadPayload };
 
 export const useExtensionListener = () => {
   const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
-  const [collectedPages, setCollectedPages] = useState<ScrapedPage[]>([]);
+  const [collectedPages, setCollectedPages] = useState<ReadPayload[]>([]);
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
-      // 1. Receive Search Results
-      if (event.data.type === 'ERAGEAR_RECEIVE_SEARCH') {
-        setSearchResults(event.data.data);
+      if (event.source !== window || event.origin !== window.location.origin) return;
+      const message = event.data as ExtensionMessage;
+
+      if (message.type === 'ERAGEAR_RECEIVE_SEARCH') {
+        setSearchResults(message.data);
+        return;
       }
-      // 2. Receive Article Content
-      if (event.data.type === 'ERAGEAR_RECEIVE_READ') {
+
+      if (message.type === 'ERAGEAR_RECEIVE_READ') {
         setCollectedPages(prev => {
-            // Avoid duplicates
-            if (prev.find(p => p.url === event.data.data.url)) return prev;
-            return [...prev, event.data.data];
+          if (prev.find(p => p.url === message.data.url)) return prev;
+          return [...prev, message.data];
         });
       }
     };
@@ -122,4 +139,15 @@ export function SearchToolCard({ query, onContinue }: { query: string, onContinu
     </div>
   );
 }
+```
+
+## Optional: Trigger Search via Extension
+
+If you want the extension to open the search tab for you, emit a message:
+
+```typescript
+window.postMessage(
+  { type: 'ERAGEAR_REQUEST_SEARCH', query },
+  window.location.origin,
+);
 ```

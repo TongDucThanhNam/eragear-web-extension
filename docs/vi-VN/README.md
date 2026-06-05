@@ -121,23 +121,30 @@ File ZIP sẽ nằm trong thư mục `.output/`.
 
 ```
 .
-├── assets/                 # Tài nguyên tĩnh (ảnh, fonts, css gốc)
-├── components/             # React Components (Shared)
-├── entrypoints/            # Các điểm đầu vào của Extension
-│   ├── background.ts       # Service Worker (Xử lý logic ngầm)
-│   ├── content.ts          # Script chạy trên mọi trang web
-│   ├── google.content.ts   # Script chuyên biệt cho Google Search
-│   ├── google_overlay.content.tsx # UI Overlay trên Google (React)
-│   └── popup/              # Giao diện Popup khi click icon
+├── docs/                   # Tài liệu và hướng dẫn publish
+├── modules/                # WXT modules (nếu có)
 ├── public/                 # File public (manifest, icons)
-├── utils/                  # Các hàm tiện ích
+├── src/
+│   ├── assets/             # Tài nguyên tĩnh (ảnh, fonts, css gốc)
+│   ├── components/         # React Components dùng chung
+│   ├── constants/          # Hằng số host và URL
+│   ├── entrypoints/        # Các điểm đầu vào của Extension
+│   │   ├── background.ts   # Service Worker (xử lý logic ngầm)
+│   │   ├── bridge.content.ts # Cầu nối giữa Web App và extension
+│   │   ├── content.ts      # Script chạy trên mọi trang web
+│   │   ├── google.content.ts # Trình cào Google Search
+│   │   ├── google_overlay.content.tsx # UI Overlay trên Google (React)
+│   │   └── popup/          # Giao diện Popup khi click icon
+│   ├── hooks/              # React hooks
+│   ├── utils/              # Tiện ích dùng chung và protocol helpers
+│   └── app.config.ts       # App config
 ├── wxt.config.ts           # Cấu hình chính của WXT
-└── tailwind.config.js      # Cấu hình giao diện Studygram
+└── tailwind.config.cjs     # Cấu hình giao diện Studygram
 ```
 
 ## 🎨 Thiết Kế Studygram
 
-Extension sử dụng hệ thống design riêng với các class utility tùy biến trong `tailwind.config.js`:
+Extension sử dụng hệ thống design riêng với các class utility tùy biến trong `tailwind.config.cjs`:
 
 -   `font-pacifico`: Font viết tay cho tiêu đề lớn.
 -   `font-mali`: Font cute cho text ngắn.

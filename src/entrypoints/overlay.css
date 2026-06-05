@@ -50,14 +50,36 @@
 }
 
 @layer components {
-	/* --- Studygram Components --- */
+	/* --- Luxury / Editorial Components --- */
+
+	/* Editorial Card - Main container for overlays */
+	.editorial-card {
+		@apply relative bg-[#F9F8F6] border border-[#1A1A1A]/10;
+		/* 0px border-radius - rectangular precision */
+	}
+
+	/* Fade In Animation */
+	@keyframes fadeIn {
+		from {
+			transform: translateY(10px);
+			opacity: 0;
+		}
+		to {
+			transform: translateY(0);
+			opacity: 1;
+		}
+	}
+
+	.animate-fade-in {
+		animation: fadeIn 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+	}
 
 	/* Highlights */
 	.hl-yellow {
 		@apply relative;
 		background: linear-gradient(
 			to top,
-			rgba(255, 245, 157, 0.9) 55%,
+			rgba(235, 229, 222, 0.9) 55%,
 			transparent 55%
 		);
 		padding: 0.02em 0.14em;
@@ -67,7 +89,7 @@
 		@apply relative;
 		background: linear-gradient(
 			to top,
-			rgba(179, 229, 252, 0.9) 55%,
+			rgba(212, 175, 55, 0.2) 55%,
 			transparent 55%
 		);
 		padding: 0.02em 0.14em;
@@ -77,20 +99,19 @@
 		@apply relative;
 		background: linear-gradient(
 			to top,
-			rgba(255, 205, 210, 0.9) 55%,
+			rgba(212, 175, 55, 0.25) 55%,
 			transparent 55%
 		);
 		padding: 0.02em 0.14em;
 	}
 
-	/* Sticky Note */
+	/* Sticky Note - Legacy (kept for compatibility) */
 	.sticky-note {
 		@apply relative w-min min-h-[180px] p-8 text-base leading-relaxed;
 		background-color: #fff176;
 		color: #333;
 		box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.1);
 		border: 1px solid rgba(0, 0, 0, 0.05);
-		/* border-radius: 12px; */
 		transform: rotate(-2deg);
 		transition:
 			transform 0.3s ease,

@@ -1,44 +1,67 @@
-import { browser } from 'wxt/browser';
+import { browser } from "wxt/browser";
+import { ERAGEAR_APP_HOST_MATCHES } from "@/constants/hosts";
+import {
+	type EragearReceiveReadMessage,
+	type EragearReceiveSearchMessage,
+	isReadPayload,
+	isSearchResults,
+	isWindowSearchRequest,
+} from "@/utils/extension-protocol";
 
 export default defineContentScript({
-    matches: ['*://localhost/*', '*://*.eragear.app/*'],
-    main() {
-        console.log("🌉 Eragear Bridge Loaded");
+	matches: ERAGEAR_APP_HOST_MATCHES,
+	main(ctx) {
+		const appOrigin = window.location.origin;
 
-        // 1. Listen for commands from the Web App (window.postMessage)
-        window.addEventListener('message', (event) => {
-            // Security: Only accept messages from the same window
-            if (event.source !== window) return;
+		const postToApp = (
+			message: EragearReceiveSearchMessage | EragearReceiveReadMessage,
+		) => {
+			window.postMessage(message, appOrigin);
+		};
 
-            // Web App -> Extension
-            if (event.data.type === 'ERAGEAR_REQUEST_SEARCH') {
-                console.log("Bridge: Sending CMD_SEARCH to background", event.data.query);
-                browser.runtime.sendMessage({
-                    type: 'CMD_SEARCH',
-                    query: event.data.query
-                });
-            }
-        });
+		const windowListener = (event: MessageEvent) => {
+			if (event.source !== window || event.origin !== appOrigin) {
+				return;
+			}
+			if (!isWindowSearchRequest(event.data)) {
+				return;
+			}
+			const query = event.data.query.trim();
+			if (!query) {
+				return;
+			}
+			browser.runtime.sendMessage({ type: "CMD_SEARCH", query }).catch((error) => {
+				console.warn("Bridge: Failed to forward search request", error);
+			});
+		};
 
-        // 2. Listen for messages from Extension Background/Popup
-        browser.runtime.onMessage.addListener((message) => {
-            // Extension -> Web App (SEARCH RESULTS)
-            if (message.type === 'ERAGEAR_RECEIVE_SEARCH') {
-                console.log("Bridge: Received SEARCH DATA from Extension", message.data);
-                window.postMessage({
-                    type: 'ERAGEAR_RECEIVE_SEARCH',
-                    data: message.data
-                }, '*');
-            }
+		const runtimeListener = (
+			message: EragearReceiveSearchMessage | EragearReceiveReadMessage,
+		) => {
+			switch (message.type) {
+				case "ERAGEAR_RECEIVE_SEARCH":
+					if (!isSearchResults(message.data)) {
+						return false;
+					}
+					postToApp(message);
+					return false;
+				case "ERAGEAR_RECEIVE_READ":
+					if (!isReadPayload(message.data)) {
+						return false;
+					}
+					postToApp(message);
+					return false;
+				default:
+					return false;
+			}
+		};
 
-            // Extension -> Web App (READ CONTENT)
-            if (message.type === 'ERAGEAR_RECEIVE_READ') {
-                console.log("Bridge: Received CONTENT DATA from Extension", message.data);
-                window.postMessage({
-                    type: 'ERAGEAR_RECEIVE_READ',
-                    data: message.data
-                }, '*');
-            }
-        });
-    },
+		window.addEventListener("message", windowListener);
+		browser.runtime.onMessage.addListener(runtimeListener);
+
+		ctx.onInvalidated(() => {
+			window.removeEventListener("message", windowListener);
+			browser.runtime.onMessage.removeListener(runtimeListener);
+		});
+	},
 });

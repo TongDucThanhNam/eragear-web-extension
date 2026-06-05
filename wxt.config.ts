@@ -1,58 +1,91 @@
-import { defineConfig } from 'wxt';
+import { defineConfig } from "wxt";
+import {
+  ERAGEAR_APP_HOST_MATCHES,
+  GOOGLE_SEARCH_HOST_MATCHES,
+} from "./src/constants/hosts";
 
 // See https://wxt.dev/api/config.html
 export default defineConfig({
   manifest: {
-    author: {
-      email: "tongducthanhnam@gmail.com"
-    },
+    // @ts-ignore
+    author: "Tong Duc Thanh Nam <tongducthanhnam@gmail.com>",
     commands: {
-      "_execute_action": {
-        "suggested_key": {
-          "default": "Ctrl+Shift+E",
-          "mac": "Command+Shift+E",
-          "windows": "Ctrl+Shift+E"
+      _execute_action: {
+        suggested_key: {
+          default: "Ctrl+Shift+E",
+          mac: "Command+Shift+E",
+          windows: "Ctrl+Shift+E",
         },
-        "description": "Open Eragear Copilot"
+        description: "Open Eragear Copilot",
+      },
+      stop_auto_sync: {
+        suggested_key: {
+          default: "Ctrl+Shift+X",
+          mac: "Command+Shift+X",
+          windows: "Ctrl+Shift+X",
+        },
+        description: "Stop auto-sync",
       },
     },
-    name: 'Eragear Web Copilot', // Name of the extension
-    description: 'Human-in-the-Loop Web Copilot for Eragear AI. Bridges your browser research directly to your AI workspace.', // Description of the extension
-    permissions: [
-      'activeTab',    // Allows access when user invokes the extension
-      'scripting',    // Allows injecting content scripts
-      'storage'       // Allows saving settings
-    ],
+    name: "Eragear Web Copilot",
+    description:
+      "Privacy-focused Human-in-the-Loop Web Copilot for Eragear AI. 100% Client-side integration with ChatGPT, Claude, Gemini, Grok, DeepSeek. No data collection, no servers required.",
+    permissions: ["activeTab", "tabs", "storage", "scripting"],
     host_permissions: [
-      '*://*.eragear.app/*', // Eragear App
-      '*://localhost/*', // Localhost
-      '*://*.google.com/search*', // Google Search
-      // More comming soon - Fb, X, Reddit, ...
+      ...ERAGEAR_APP_HOST_MATCHES,
+      ...GOOGLE_SEARCH_HOST_MATCHES,
+      "*://chatgpt.com/*",
+      "*://chat.openai.com/*",
+      "*://claude.ai/*",
+      "*://gemini.google.com/*",
+      "*://grok.x.ai/*",
+      "*://chat.deepseek.com/*",
     ],
   },
-  // Config for development
   dev: {
     server: {
-      host: 'localhost',
+      host: "localhost",
       port: 3003,
-    }
+    },
   },
-  // Modifier for manifest before building
   hooks: {
-    'build:manifestGenerated': (wxt, manifest) => {
-      if (wxt.config.browser === 'firefox') {
+    "build:manifestGenerated": (wxt, manifest) => {
+      // Remove broad host permissions auto-generated from runtime-registered
+      // content scripts. These features (clipper, cyborg, page-copilot) use
+      // the activeTab + scripting user-gesture model and do not need blanket
+      // host access in the manifest.
+      if (Array.isArray(manifest.host_permissions)) {
+        manifest.host_permissions = manifest.host_permissions.filter(
+          (hp: string) => hp !== "<all_urls>" && hp !== "*://*/*",
+        );
+      }
+      // Clean up web_accessible_resources that inherited broad matches
+      // from runtime-registered content scripts (page-copilot.css etc.).
+      if (Array.isArray(manifest.web_accessible_resources)) {
+        // @ts-ignore — WAR shape varies between MV2 (string[]) and MV3 (object[])
+        manifest.web_accessible_resources =
+          manifest.web_accessible_resources.filter(
+            // @ts-ignore
+            (war) => !war?.matches?.includes("<all_urls>"),
+          );
+      }
+
+      if (wxt.config.browser === "firefox") {
         manifest.browser_specific_settings = {
           gecko: {
             id: "eragear-web-copilot@eragear.app",
-            strict_min_version: "109.0"
-          }
+            strict_min_version: "128.0",
+            // @ts-ignore
+            data_collection_permissions: {
+              required: ["none"],
+            },
+          },
         };
+        // @ts-ignore
+        manifest.browser_specific_settings.gecko.update_url = undefined;
       }
-    }
+    },
   },
-  runner: {
-    firefoxProfile: 'wxt-dev',
-  },
-  modules: ['@wxt-dev/module-react'],
-  srcDir: 'src',
+  modules: ["@wxt-dev/module-react"],
+  srcDir: "src",
 });
